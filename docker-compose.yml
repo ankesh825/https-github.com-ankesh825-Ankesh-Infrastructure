@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ankesh
+      POSTGRES_PASSWORD: change_me_in_prod
+      POSTGRES_DB: ankesh_erp
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://ankesh:change_me_in_prod@postgres:5432/ankesh_erp?schema=public"
+      AUTH_SECRET: "change_me_to_32_plus_char_secret_in_prod"
+      COOKIE_SECURE: "false"
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
