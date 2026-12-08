@@ -1,0 +1,879 @@
+// Normalized Enterprise Schema for Ankesh Infrastructure
+// Configured for SQLite local zero-config execution; compatible with PostgreSQL by changing provider & DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// 1. IDENTITY, AUTHENTICATION & RBAC
+// ============================================================================
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  phone        String?
+  passwordHash String
+  isActive     Boolean   @default(true)
+  mfaEnabled   Boolean   @default(false)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  userRoles         UserRole[]
+  employeeProfile   Employee?
+  customerProfile   Customer?
+  vendorProfile     Vendor?
+  managedProjects   Project[]       @relation("ProjectManager")
+  projectMembers    ProjectMember[]
+  assignedPhases    ProjectPhase[]  @relation("PhaseAssignee")
+  assignedTasks     Task[]          @relation("TaskAssignee")
+  taskComments      TaskComment[]
+  notifications     Notification[]
+  auditLogs         AuditLog[]
+  headedDepartments Department[]    @relation("DepartmentHead")
+  aiConversations   AiConversation[]
+  researchTasks     ResearchTask[]  @relation("ResearchRequester")
+  designRevisions   DesignRevision[]
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  code        String   @unique // FOUNDER, OPERATIONS_MANAGER, DEPT_HEAD, PROJECT_MANAGER, ARCHITECT, ENGINEER, FINANCE_MANAGER, PROCUREMENT_MANAGER, SITE_MANAGER, HR_MANAGER, SALES_EXECUTIVE, CUSTOMER, VENDOR, CONTRACTOR
+  name        String
+  description String?
+  isSystem    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userRoles       UserRole[]
+  rolePermissions RolePermission[]
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  code        String   @unique // e.g. founder:manage, projects:write, boq:edit_rates, research:approve
+  module      String
+  description String?
+
+  rolePermissions RolePermission[]
+}
+
+model RolePermission {
+  id           String @id @default(cuid())
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+}
+
+model UserRole {
+  id        String   @id @default(cuid())
+  userId    String
+  roleId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String   // e.g. USER_LOGIN, VENDOR_APPROVED, BOQ_RATE_UPDATED, RESEARCH_APPROVED
+  entityType String
+  entityId   String?
+  details    String?  // JSON summary
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// 2. ORGANIZATION, DEPARTMENTS & HR
+// ============================================================================
+
+model Department {
+  id               String   @id @default(cuid())
+  code             String   @unique
+  name             String
+  description      String?
+  headUserId       String?
+  responsibilities String?
+  isVacant         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  headUser      User?          @relation("DepartmentHead", fields: [headUserId], references: [id], onDelete: SetNull)
+  employees     Employee[]
+  projectPhases ProjectPhase[]
+}
+
+model Employee {
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  employeeCode     String    @unique
+  departmentId     String?
+  designation      String
+  joiningDate      DateTime?
+  employmentStatus String    @default("ACTIVE") // ACTIVE, ON_LEAVE, RESIGNED, VACANT
+  salaryMonthly    Float?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department     Department?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  documents      EmployeeDocument[]
+  attendanceLogs AttendanceLog[]
+  leaveRequests  LeaveRequest[]
+
+  @@index([departmentId])
+}
+
+model EmployeeDocument {
+  id          String    @id @default(cuid())
+  employeeId  String
+  title       String
+  docType     String
+  fileUrl     String
+  expiryDate  DateTime?
+  verified    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+// ============================================================================
+// 3. CUSTOMERS, ENQUIRIES, PROPOSALS & CONTRACTS
+// ============================================================================
+
+model Customer {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  companyName String?
+  gstNumber   String?
+  address     String?
+  city        String?
+  state       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents      CustomerDocument[]
+  enquiries      Enquiry[]
+  projects       Project[]
+  supportTickets SupportTicket[]
+}
+
+model CustomerDocument {
+  id         String   @id @default(cuid())
+  customerId String
+  title      String
+  category   String
+  fileUrl    String
+  status     String   @default("SUBMITTED")
+  createdAt  DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+}
+
+model Enquiry {
+  id             String   @id @default(cuid())
+  referenceCode  String   @unique
+  customerId     String?
+  contactName    String
+  contactEmail   String
+  contactPhone   String
+  companyName    String?
+  category       String   // PETROL_PUMP, COMMERCIAL, RESIDENTIAL, INDUSTRIAL, ARCHITECTURE, CONSTRUCTION, INTERIORS, CONSULTANCY
+  location       String?
+  plotAreaSqFt   Float?
+  estimatedBudget Float?
+  requirements   String
+  source         String   @default("WEBSITE")
+  status         String   @default("NEW") // NEW, QUALIFIED, CONSULTATION_SCHEDULED, PROPOSAL_SENT, CONVERTED, CLOSED
+  assignedToId   String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  customer  Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  proposals Proposal[]
+
+  @@index([status])
+  @@index([category])
+}
+
+model Proposal {
+  id             String    @id @default(cuid())
+  proposalCode   String    @unique
+  enquiryId      String?
+  projectId      String?
+  title          String
+  scopeSummary   String
+  estimatedTotal Float
+  validUntil     DateTime?
+  status         String    @default("DRAFT") // DRAFT, SENT, UNDER_REVIEW, APPROVED, REJECTED
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  enquiry   Enquiry?   @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  project   Project?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  contracts Contract[]
+}
+
+model Contract {
+  id           String    @id @default(cuid())
+  contractCode String    @unique
+  projectId    String
+  proposalId   String?
+  title        String
+  partyType    String    // CUSTOMER, VENDOR, CONTRACTOR
+  contractValue Float
+  startDate    DateTime?
+  endDate      DateTime?
+  status       String    @default("DRAFT") // DRAFT, PENDING_APPROVAL, ACTIVE, EXPIRED, TERMINATED
+  documentUrl  String?
+  approvedById String?
+  approvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  project  Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  proposal Proposal? @relation(fields: [proposalId], references: [id], onDelete: SetNull)
+}
+
+// ============================================================================
+// 4. PROJECTS & 21-STAGE LIFECYCLE ENGINE
+// ============================================================================
+
+model Project {
+  id               String    @id @default(cuid())
+  projectCode      String    @unique
+  name             String
+  category         String    // PETROL_PUMP, COMMERCIAL, RESIDENTIAL, INDUSTRIAL, ARCHITECTURE, INTERIORS
+  customerId       String?
+  managerId        String?
+  location         String
+  siteAddress      String?
+  plotAreaSqFt     Float?
+  budget           Float     @default(0)
+  spent            Float     @default(0)
+  currentStageNum  Int       @default(1)
+  currentPhaseName String    @default("Inquiry")
+  status           String    @default("PLANNING") // PLANNING, IN_PROGRESS, ON_HOLD, COMPLETED, CANCELLED
+  startDate        DateTime?
+  targetEndDate    DateTime?
+  description      String?
+  isSample         Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  deletedAt        DateTime?
+
+  customer         Customer?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  manager          User?             @relation("ProjectManager", fields: [managerId], references: [id], onDelete: SetNull)
+  members          ProjectMember[]
+  phases           ProjectPhase[]
+  milestones       Milestone[]
+  tasks            Task[]
+  risks            ProjectRisk[]
+  documents        ProjectDocument[]
+  proposals        Proposal[]
+  contracts        Contract[]
+  estimates        Estimate[]
+  designRevisions  DesignRevision[]
+  invoices         Invoice[]
+  expenses         Expense[]
+  purchaseRequests PurchaseRequest[]
+  purchaseOrders   PurchaseOrder[]
+  siteReports      SiteReport[]
+  inspections      Inspection[]
+  compliance       ComplianceRecord[]
+  supportTickets   SupportTicket[]
+  facilityItems    FacilityMaintenance[]
+
+  @@index([status])
+  @@index([category])
+  @@index([customerId])
+}
+
+model ProjectMember {
+  id        String   @id @default(cuid())
+  projectId String
+  userId    String
+  roleLabel String
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+}
+
+model ProjectPhase {
+  id             String    @id @default(cuid())
+  projectId      String
+  stageNumber    Int       // 1..21
+  name           String
+  departmentId   String?
+  assignedUserId String?
+  startDate      DateTime?
+  deadline       DateTime?
+  budget         Float     @default(0)
+  status         String    @default("PENDING") // PENDING, IN_PROGRESS, REVIEW, APPROVED, COMPLETED, BLOCKED
+  approvalStatus String    @default("NOT_REQUIRED") // NOT_REQUIRED, PENDING, APPROVED, REJECTED
+  comments       String?
+  activityLog    String?   // JSON array of stage audit items
+  updatedAt      DateTime  @updatedAt
+
+  project      Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  assignedUser User?       @relation("PhaseAssignee", fields: [assignedUserId], references: [id], onDelete: SetNull)
+
+  @@unique([projectId, stageNumber])
+  @@index([status])
+}
+
+model Milestone {
+  id          String    @id @default(cuid())
+  projectId   String
+  title       String
+  dueDate     DateTime?
+  status      String    @default("PENDING")
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Task {
+  id           String    @id @default(cuid())
+  projectId    String
+  title        String
+  description  String?
+  assigneeId   String?
+  priority     String    @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
+  status       String    @default("TODO") // TODO, IN_PROGRESS, REVIEW, DONE, BLOCKED
+  dueDate      DateTime?
+  dependsOnId  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  project  Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignee User?         @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  comments TaskComment[]
+
+  @@index([projectId, status])
+  @@index([assigneeId])
+}
+
+model TaskComment {
+  id        String   @id @default(cuid())
+  taskId    String
+  userId    String
+  body      String
+  createdAt DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ProjectRisk {
+  id          String   @id @default(cuid())
+  projectId   String
+  title       String
+  severity    String   @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
+  mitigation  String?
+  status      String   @default("OPEN") // OPEN, MITIGATING, CLOSED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ProjectDocument {
+  id             String    @id @default(cuid())
+  projectId      String
+  title          String
+  category       String    // PROPOSAL, DRAWING, BOQ, CONTRACT, INVOICE, INSPECTION, COMPLIANCE, SITE_REPORT, HANDOVER
+  version        Int       @default(1)
+  fileUrl        String
+  approvalStatus String    @default("DRAFT") // DRAFT, INTERNAL_REVIEW, PROFESSIONAL_REVIEW, CUSTOMER_REVIEW, APPROVED, SUPERSEDED
+  expiryDate     DateTime?
+  uploadedById   String?
+  createdAt      DateTime  @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+// ============================================================================
+// 5. 3D PETROL PUMP DESIGN STUDIO & REVISIONS
+// ============================================================================
+
+model DesignRevision {
+  id             String   @id @default(cuid())
+  projectId      String?
+  createdById    String?
+  title          String
+  conceptStyle   String   // MODERN, PREMIUM, MINIMALIST, HIGHWAY, URBAN, COMPACT
+  revisionNumber Int      @default(1)
+  approvalLabel  String   @default("CONCEPTUAL_DESIGN") // CONCEPTUAL_DESIGN, UNDER_REVIEW, PROFESSIONALLY_VERIFIED, APPROVED
+  configJson     String   // JSON: colors, canopy, lighting, layers, facade, landscape
+  customerNotes  String?
+  isSample       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  createdBy User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+// ============================================================================
+// 6. BOQ, ESTIMATION & COST CONTROL
+// ============================================================================
+
+model Estimate {
+  id              String   @id @default(cuid())
+  estimateCode    String   @unique
+  projectId       String?
+  title           String
+  overheadPct     Float    @default(8)
+  contingencyPct  Float    @default(5)
+  taxPct          Float    @default(18)
+  profitMarginPct Float    @default(10)
+  status          String   @default("DRAFT") // DRAFT, REVIEW, APPROVED
+  notes           String?
+  isSample        Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  project Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  items   BoqItem[]
+}
+
+model BoqItem {
+  id         String   @id @default(cuid())
+  estimateId String
+  category   String   // MATERIAL, LABOUR, EQUIPMENT, TRANSPORT, CONTRACTOR
+  itemCode   String
+  description String
+  unit       String
+  quantity   Float
+  unitRate   Float
+  rateSource String   // e.g. "Admin Verified Schedule / Provisional Reference"
+  rateDate   DateTime @default(now())
+  isVerified Boolean  @default(false)
+
+  estimate Estimate @relation(fields: [estimateId], references: [id], onDelete: Cascade)
+}
+
+// ============================================================================
+// 7. FINANCE, ACCOUNTING & PROCUREMENT
+// ============================================================================
+
+model Account {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  accountType String   // ASSET, LIABILITY, EQUITY, REVENUE, EXPENSE
+  balance     Float    @default(0)
+  createdAt   DateTime @default(now())
+
+  journalEntries JournalEntry[]
+}
+
+model JournalEntry {
+  id          String   @id @default(cuid())
+  accountId   String
+  reference   String
+  description String
+  debit       Float    @default(0)
+  credit      Float    @default(0)
+  entryDate   DateTime @default(now())
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+}
+
+model Invoice {
+  id          String    @id @default(cuid())
+  invoiceNo   String    @unique
+  projectId   String
+  amount      Float
+  taxAmount   Float     @default(0)
+  totalAmount Float
+  status      String    @default("ISSUED") // DRAFT, ISSUED, PARTIALLY_PAID, PAID, OVERDUE
+  dueDate     DateTime?
+  issuedAt    DateTime  @default(now())
+
+  project  Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  payments Payment[]
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  invoiceId     String
+  amount        Float
+  method        String   // BANK_TRANSFER, NEFT_RTGS, CHEQUE, UPI
+  referenceNo   String
+  paidAt        DateTime @default(now())
+  recordedById  String?
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  projectId   String
+  category    String
+  description String
+  amount      Float
+  status      String   @default("PENDING") // PENDING, APPROVED, REJECTED, PAID
+  incurredAt  DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Vendor {
+  id                 String    @id @default(cuid())
+  userId             String    @unique
+  companyName        String
+  vendorType         String    // SUPPLIER, CONTRACTOR, CONSULTANT
+  serviceCategories  String    // comma-separated
+  gstNumber          String?
+  panNumber          String?
+  city               String?
+  state              String?
+  verificationStatus String    @default("PENDING") // PENDING, UNDER_REVIEW, VERIFIED, REJECTED
+  verifiedById       String?
+  verifiedAt         DateTime?
+  rating             Float?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents      VendorDocument[]
+  quotations     Quotation[]
+  purchaseOrders PurchaseOrder[]
+}
+
+model VendorDocument {
+  id         String    @id @default(cuid())
+  vendorId   String
+  title      String
+  docType    String
+  fileUrl    String
+  expiryDate DateTime?
+  status     String    @default("SUBMITTED") // SUBMITTED, VERIFIED, REJECTED, EXPIRED
+  createdAt  DateTime  @default(now())
+
+  vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+}
+
+model PurchaseRequest {
+  id          String   @id @default(cuid())
+  prCode      String   @unique
+  projectId   String
+  itemSummary String
+  quantity    Float
+  unit        String
+  status      String   @default("OPEN") // OPEN, RFQ_SENT, APPROVED, ORDERED, CLOSED
+  createdAt   DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Quotation {
+  id         String   @id @default(cuid())
+  quoteCode  String   @unique
+  vendorId   String
+  subject    String
+  amount     Float
+  status     String   @default("SUBMITTED") // SUBMITTED, SHORTLISTED, ACCEPTED, REJECTED
+  createdAt  DateTime @default(now())
+
+  vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+}
+
+model PurchaseOrder {
+  id        String   @id @default(cuid())
+  poCode    String   @unique
+  projectId String
+  vendorId  String
+  itemsJson String
+  total     Float
+  status    String   @default("ISSUED") // DRAFT, ISSUED, DELIVERED, CLOSED
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  vendor  Vendor  @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+}
+
+model InventoryItem {
+  id        String   @id @default(cuid())
+  sku       String   @unique
+  name      String
+  category  String
+  unit      String
+  stockQty  Float    @default(0)
+  minLevel  Float    @default(0)
+  warehouse String   @default("Central Warehouse")
+  updatedAt DateTime @updatedAt
+
+  transactions InventoryTransaction[]
+}
+
+model InventoryTransaction {
+  id              String   @id @default(cuid())
+  inventoryItemId String
+  txType          String   // IN, OUT, RETURN
+  quantity        Float
+  projectRef      String?
+  createdAt       DateTime @default(now())
+
+  item InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+}
+
+// ============================================================================
+// 8. SITE, COMPLIANCE, ASSETS, SUPPORT & AUTOMATION
+// ============================================================================
+
+model SiteReport {
+  id            String   @id @default(cuid())
+  projectId     String
+  reportDate    DateTime @default(now())
+  weatherNotes  String?
+  labourCount   Int      @default(0)
+  progressNotes String
+  safetyNotes   String?
+  delays        String?
+  submittedById String?
+  approved      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Inspection {
+  id          String   @id @default(cuid())
+  projectId   String
+  title       String
+  inspector   String
+  status      String   @default("SCHEDULED") // SCHEDULED, PASSED, DEFECTS_FOUND, REINSPECTION
+  findings    String?
+  inspectedAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ComplianceRecord {
+  id           String    @id @default(cuid())
+  projectId    String?
+  title        String
+  category     String    // LICENSE, INSURANCE, PROFESSIONAL_CREDENTIAL, SAFETY_INSPECTION, STATUTORY_TRACKING
+  authority    String?
+  status       String    @default("REQUIRED") // REQUIRED, SUBMITTED, UNDER_REVIEW, VERIFIED, REJECTED, EXPIRED
+  expiryDate   DateTime?
+  referenceNo  String?
+  notes        String?
+  updatedAt    DateTime  @updatedAt
+  createdAt    DateTime  @default(now())
+
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+}
+
+model Asset {
+  id                String    @id @default(cuid())
+  assetCode         String    @unique
+  name              String
+  assetType         String    // MACHINERY, VEHICLE, TOOL, OFFICE_ASSET
+  status            String    @default("AVAILABLE") // AVAILABLE, ALLOCATED, MAINTENANCE, RETIRED
+  assignedProject   String?
+  nextMaintenanceAt DateTime?
+  createdAt         DateTime  @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SupportTicket {
+  id          String   @id @default(cuid())
+  ticketCode  String   @unique
+  customerId  String
+  projectId   String?
+  subject     String
+  description String
+  status      String   @default("OPEN") // OPEN, IN_PROGRESS, RESOLVED, CLOSED
+  priority    String   @default("MEDIUM")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  project  Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+}
+
+model AutomationRule {
+  id          String   @id @default(cuid())
+  name        String
+  triggerType String   // LEAD_CREATED, CONTRACT_APPROVED, DEADLINE_MISSED, INVOICE_DUE
+  actionJson  String
+  isEnabled   Boolean  @default(true)
+  lastRunAt   DateTime?
+  createdAt   DateTime @default(now())
+}
+
+// ============================================================================
+// 9. MODULE 23: AUTONOMOUS AI WEB RESEARCH & ASSISTANT
+// ============================================================================
+
+model ResearchTask {
+  id             String    @id @default(cuid())
+  title          String
+  category       String    // PETROL_PUMP_INDUSTRY, ARCHITECTURE_FIRMS, SUPPLIERS, GOVERNMENT_GUIDELINES, COMPETITORS, BIM_TECH
+  queryOrUrls    String    // Search query or newline-separated target URLs
+  schedule       String    @default("ON_DEMAND") // ON_DEMAND, DAILY, WEEKLY, MONTHLY
+  status         String    @default("QUEUED") // QUEUED, RUNNING, COMPLETED, FAILED, STOPPED
+  requestedById  String?
+  discoveredCount Int      @default(0)
+  visitedCount   Int       @default(0)
+  failedCount    Int       @default(0)
+  duplicateCount Int       @default(0)
+  summaryReport  String?
+  createdAt      DateTime  @default(now())
+  completedAt    DateTime?
+
+  requestedBy User?            @relation("ResearchRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+  sources     ResearchSource[]
+  records     ResearchRecord[]
+}
+
+model ResearchSource {
+  id         String   @id @default(cuid())
+  taskId     String
+  url        String
+  domain     String
+  httpStatus Int?
+  robotsAllowed Boolean @default(true)
+  fetchStatus String  // SUCCESS, BLOCKED_ROBOTS, FAILED, DUPLICATE
+  errorMessage String?
+  accessedAt DateTime @default(now())
+
+  task ResearchTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model ResearchRecord {
+  id                 String    @id @default(cuid())
+  taskId             String
+  companyOrSiteName  String
+  officialUrl        String
+  sourcePageUrl      String
+  category           String
+  extractedInfo      String    // Structured JSON or verified text extract
+  confidence         String    @default("MEDIUM") // LOW, MEDIUM, HIGH
+  verificationStatus String    @default("PENDING_VERIFICATION") // PENDING_VERIFICATION, APPROVED, REJECTED
+  approvedById       String?
+  accessedAt         DateTime  @default(now())
+
+  task ResearchTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, sourcePageUrl])
+}
+
+model AiConversation {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  messagesJson String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SystemSetting {
+  key         String   @id
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+}
+
+// ============================================================================
+// 10. MODULE 18: KNOWLEDGE & SOP MANAGEMENT
+// ============================================================================
+
+model KnowledgeArticle {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  title        String
+  category     String   // SOP, CHECKLIST, QUALITY_MANUAL, SAFETY_MANUAL, ENGINEERING_REF, POLICY
+  department   String
+  content      String
+  status       String   @default("DRAFT") // DRAFT, APPROVED
+  approvedById String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AttendanceLog {
+  id         String   @id @default(cuid())
+  employeeId String
+  workDate   DateTime @default(now())
+  status     String   @default("PRESENT") // PRESENT, REMOTE, HALF_DAY, ABSENT
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model LeaveRequest {
+  id           String   @id @default(cuid())
+  employeeId   String
+  leaveType    String   // CASUAL, SICK, EARNED
+  startDate    DateTime
+  endDate      DateTime
+  reason       String
+  status       String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  approvedById String?
+  createdAt    DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model FacilityMaintenance {
+  id               String    @id @default(cuid())
+  projectId        String
+  equipmentOrArea  String
+  warrantyProvider String?
+  warrantyExpiry   DateTime?
+  nextServiceDate  DateTime?
+  status           String    @default("SCHEDULED") // SCHEDULED, COMPLETED, OVERDUE
+  serviceNotes     String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
