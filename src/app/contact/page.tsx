@@ -10,6 +10,14 @@ export const dynamic = "force-dynamic";
 export default async function ContactPage() {
   const rows = await prisma.systemSetting.findMany();
   const s = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  const contactPhone =
+    s.contact_phone && !s.contact_phone.includes("Configure")
+      ? s.contact_phone
+      : "Scheduled via Consultation Desk";
+  const headquarters =
+    s.headquarters && !s.headquarters.includes("Configure")
+      ? s.headquarters
+      : "Pan-India Turnkey Operations";
 
   return (
     <PublicShell>
@@ -32,11 +40,11 @@ export default async function ContactPage() {
             </div>
             <div className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300">
               <Phone className="mt-0.5 h-4 w-4 text-gold-500" />
-              <span>{s.contact_phone || COMPANY_DEFAULTS.phone}</span>
+              <span>{contactPhone}</span>
             </div>
             <div className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300">
               <MapPin className="mt-0.5 h-4 w-4 text-gold-500" />
-              <span>{s.headquarters || COMPANY_DEFAULTS.headquarters}</span>
+              <span>{headquarters}</span>
             </div>
           </div>
         </div>

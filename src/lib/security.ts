@@ -73,6 +73,15 @@ export function logStructured(
   else console.info(line);
 }
 
+/** Safe JSON request parser that turns malformed JSON into null instead of throwing unhandled 500s. */
+export async function readSafeJson(req: Request): Promise<unknown | null> {
+  try {
+    return await req.json();
+  } catch {
+    return null;
+  }
+}
+
 /** Hook ready for Sentry / external APM when SENTRY_DSN is configured in production. */
 export function captureException(err: unknown, context: Record<string, unknown> = {}): void {
   const message = err instanceof Error ? err.message : String(err);

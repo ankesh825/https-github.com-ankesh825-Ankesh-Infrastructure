@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser, hasPermission } from "@/lib/auth";
 import { writeAuditLog } from "@/lib/audit";
+import { readSafeJson } from "@/lib/security";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -36,9 +37,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Customer account required to open support tickets." }, { status: 403 });
   }
 
-  const body = await req.json();
+  const body = await readSafeJson(req);
+  if (!body) return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   const parsed = ticketSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid support ticket." }, { status: 400 });
+
+  if (parsed.data.projectId) {
+    const project = await prisma.project.findUnique({
+      where: { id: parsed.data.projectId },
+      select: { customerId: true },
+    });
+    if (!project || project.customerId !== user.customerId) {
+      return NextResponse.json({ error: "Invalid or unauthorized project reference." }, { status: 403 });
+    }
+  }
 
   const ticketCode = `TKT-${Date.now().toString().slice(-6)}`;
   const ticket = await prisma.supportTicket.create({
@@ -74,7 +86,8 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Staff permission required to update tickets." }, { status: 403 });
   }
 
-  const body = await req.json();
+  const body = await readSafeJson(req);
+  if (!body) return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   const parsed = patchTicketSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid ticket status." }, { status: 400 });
 

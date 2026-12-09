@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser, hasPermission } from "@/lib/auth";
 import { writeAuditLog } from "@/lib/audit";
+import { isSafeHttpOrRelativeUrl, readSafeJson } from "@/lib/security";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -32,7 +33,11 @@ const sendSchema = z.object({
   recipientId: z.string(),
   title: z.string().min(2).max(150),
   message: z.string().min(2).max(1500),
-  link: z.string().max(200).optional(),
+  link: z
+    .string()
+    .max(200)
+    .refine((v) => !v || isSafeHttpOrRelativeUrl(v), "Link must be a safe http(s) or relative path.")
+    .optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -41,7 +46,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Staff communication permission required." }, { status: 403 });
   }
 
-  const body = await req.json();
+  const body = await readSafeJson(req);
+  if (!body) return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   const parsed = sendSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid message payload." }, { status: 400 });
 
@@ -74,7 +80,8 @@ export async function PATCH(req: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const body = await req.json();
+  const body = await readSafeJson(req);
+  if (!body) return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   const parsed = markSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
 

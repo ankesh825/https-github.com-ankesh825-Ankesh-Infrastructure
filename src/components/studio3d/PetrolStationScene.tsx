@@ -63,6 +63,14 @@ const CAMERA_TARGETS: Record<CameraPreset, { pos: [number, number, number]; targ
   UNDERGROUND: { pos: [22, 6, 16], target: [10, -2, 2] },
 };
 
+function SceneInvalidator({ config, importedGlbUrl }: { config: StudioConfig; importedGlbUrl?: string | null }) {
+  const { invalidate } = useThree();
+  useEffect(() => {
+    invalidate();
+  }, [config, importedGlbUrl, invalidate]);
+  return null;
+}
+
 function CameraRig({
   preset,
   presetTrigger,
@@ -72,7 +80,7 @@ function CameraRig({
   presetTrigger: number;
   autoRotate: boolean;
 }) {
-  const { camera } = useThree();
+  const { camera, invalidate } = useThree();
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const animatingRef = useRef(false);
   const desiredPos = useRef(new THREE.Vector3(25, 16, 26));
@@ -83,7 +91,8 @@ function CameraRig({
     desiredPos.current.set(...cfg.pos);
     desiredTarget.current.set(...cfg.target);
     animatingRef.current = true;
-  }, [preset, presetTrigger]);
+    invalidate();
+  }, [preset, presetTrigger, invalidate]);
 
   useFrame((state, delta) => {
     if (preset === "WALKTHROUGH" && !animatingRef.current) {
@@ -105,6 +114,7 @@ function CameraRig({
         controlsRef.current.target.lerp(desiredTarget.current, step);
         controlsRef.current.update();
       }
+      invalidate();
       if (camera.position.distanceTo(desiredPos.current) < 0.15) {
         animatingRef.current = false;
       }
@@ -834,6 +844,8 @@ export function PetrolStationCanvas({
 
   return (
     <Canvas
+      frameloop={config.autoRotate || preset === "WALKTHROUGH" ? "always" : "demand"}
+      dpr={[1, 1.5]}
       shadows
       gl={{ preserveDrawingBuffer: true, antialias: true, localClippingEnabled: true }}
       camera={{ position: [25, 16, 26], fov: 42 }}
@@ -850,8 +862,8 @@ export function PetrolStationCanvas({
         position={isNight ? [-20, 26, -14] : [28, 38, 22]}
         intensity={isNight ? 0.5 : 1.65}
         castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
       />
       <Environment preset={isNight ? "night" : "city"} />
       <Grid
@@ -861,7 +873,8 @@ export function PetrolStationCanvas({
         sectionColor={isNight ? "#334155" : "#64748b"}
         fadeDistance={75}
       />
-      <ContactShadows position={[0, -0.19, 0]} opacity={0.35} scale={50} blur={2} />
+      <ContactShadows frames={1} position={[0, -0.19, 0]} opacity={0.35} scale={50} blur={2} />
+      <SceneInvalidator config={config} importedGlbUrl={importedGlbUrl} />
       {importedGlbUrl ? (
         <ImportedGlbAsset url={importedGlbUrl} />
       ) : (

@@ -96,7 +96,7 @@ export function EnquiryForm({
 
   return (
     <form onSubmit={handleSubmit} className="card space-y-4">
-      <h3 className="font-display text-lg font-bold text-navy-900 dark:text-white">{title}</h3>
+      <h2 className="font-display text-lg font-bold text-navy-900 dark:text-white">{title}</h2>
 
       {error && (
         <div className="flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-500">
@@ -107,8 +107,9 @@ export function EnquiryForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-xs font-medium">Full Name *</label>
+          <label htmlFor="enquiry-name" className="mb-1 block text-xs font-medium">Full Name *</label>
           <input
+            id="enquiry-name"
             required
             className="input-field"
             value={form.contactName}
@@ -117,8 +118,9 @@ export function EnquiryForm({
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium">Email Address *</label>
+          <label htmlFor="enquiry-email" className="mb-1 block text-xs font-medium">Email Address *</label>
           <input
+            id="enquiry-email"
             required
             type="email"
             className="input-field"
@@ -128,8 +130,9 @@ export function EnquiryForm({
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium">Phone Number *</label>
+          <label htmlFor="enquiry-phone" className="mb-1 block text-xs font-medium">Phone Number *</label>
           <input
+            id="enquiry-phone"
             required
             className="input-field"
             value={form.contactPhone}
@@ -138,8 +141,9 @@ export function EnquiryForm({
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium">Company / Organization</label>
+          <label htmlFor="enquiry-company" className="mb-1 block text-xs font-medium">Company / Organization</label>
           <input
+            id="enquiry-company"
             className="input-field"
             value={form.companyName}
             onChange={(e) => setForm({ ...form, companyName: e.target.value })}
@@ -147,8 +151,9 @@ export function EnquiryForm({
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium">Project Category *</label>
+          <label htmlFor="enquiry-category" className="mb-1 block text-xs font-medium">Project Category *</label>
           <select
+            id="enquiry-category"
             className="input-field"
             value={form.category}
             onChange={(e) => setForm({ ...form, category: e.target.value })}
@@ -161,8 +166,9 @@ export function EnquiryForm({
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium">Site City / Highway / State</label>
+          <label htmlFor="enquiry-location" className="mb-1 block text-xs font-medium">Site City / Highway / State</label>
           <input
+            id="enquiry-location"
             className="input-field"
             value={form.location}
             onChange={(e) => setForm({ ...form, location: e.target.value })}
@@ -170,8 +176,9 @@ export function EnquiryForm({
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium">Approx. Plot Area (Sq.Ft)</label>
+          <label htmlFor="enquiry-plot" className="mb-1 block text-xs font-medium">Approx. Plot Area (Sq.Ft)</label>
           <input
+            id="enquiry-plot"
             type="number"
             min="0"
             className="input-field"
@@ -181,8 +188,9 @@ export function EnquiryForm({
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium">Indicative Budget (INR)</label>
+          <label htmlFor="enquiry-budget" className="mb-1 block text-xs font-medium">Indicative Budget (INR)</label>
           <input
+            id="enquiry-budget"
             type="number"
             min="0"
             className="input-field"
@@ -194,8 +202,9 @@ export function EnquiryForm({
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium">Project Scope & Requirements *</label>
+        <label htmlFor="enquiry-requirements" className="mb-1 block text-xs font-medium">Project Scope &amp; Requirements *</label>
         <textarea
+          id="enquiry-requirements"
           required
           rows={4}
           className="input-field"
