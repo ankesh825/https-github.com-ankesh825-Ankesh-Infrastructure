@@ -24,7 +24,7 @@ export function SiteHeader() {
   const [user, setUser] = useState<{ name: string; roles: string[] } | null>(null);
 
   useEffect(() => {
-    fetch("/api/auth/me")
+    fetch("/api/auth/session")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.user) setUser(data.user);

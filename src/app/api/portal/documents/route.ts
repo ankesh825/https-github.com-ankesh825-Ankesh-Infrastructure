@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser, hasPermission } from "@/lib/auth";
 import { writeAuditLog } from "@/lib/audit";
+import { isSafeHttpOrRelativeUrl } from "@/lib/security";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -56,7 +57,11 @@ const docActionSchema = z.discriminatedUnion("action", [
       "SITE_REPORT",
       "HANDOVER",
     ]),
-    fileUrl: z.string().min(3).max(500),
+    fileUrl: z
+      .string()
+      .min(3)
+      .max(500)
+      .refine(isSafeHttpOrRelativeUrl, "File URL must use https://, http://, or a safe relative path."),
     version: z.coerce.number().int().positive().default(1),
     expiryDate: z.string().optional(),
   }),
@@ -78,7 +83,11 @@ const docActionSchema = z.discriminatedUnion("action", [
     title: z.string().min(3).max(200),
     partyType: z.enum(["CUSTOMER", "VENDOR", "CONTRACTOR"]),
     contractValue: z.coerce.number().nonnegative(),
-    documentUrl: z.string().max(500).optional(),
+    documentUrl: z
+      .string()
+      .max(500)
+      .refine((v) => !v || isSafeHttpOrRelativeUrl(v), "Document URL must be safe.")
+      .optional(),
   }),
   z.object({
     action: z.literal("APPROVE_CONTRACT"),
