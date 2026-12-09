@@ -75,6 +75,8 @@ model RolePermission {
   permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
   @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
 }
 
 model UserRole {
@@ -87,6 +89,8 @@ model UserRole {
   role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
   @@unique([userId, roleId])
+  @@index([userId])
+  @@index([roleId])
 }
 
 model AuditLog {
@@ -124,6 +128,7 @@ model Department {
   headUser      User?          @relation("DepartmentHead", fields: [headUserId], references: [id], onDelete: SetNull)
   employees     Employee[]
   projectPhases ProjectPhase[]
+  @@index([headUserId])
 }
 
 model Employee {
@@ -158,6 +163,7 @@ model EmployeeDocument {
   createdAt   DateTime  @default(now())
 
   employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  @@index([employeeId])
 }
 
 // ============================================================================
@@ -192,6 +198,7 @@ model CustomerDocument {
   createdAt  DateTime @default(now())
 
   customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  @@index([customerId])
 }
 
 model Enquiry {
@@ -218,6 +225,8 @@ model Enquiry {
 
   @@index([status])
   @@index([category])
+  @@index([customerId])
+  @@index([assignedToId])
 }
 
 model Proposal {
@@ -236,6 +245,8 @@ model Proposal {
   enquiry   Enquiry?   @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
   project   Project?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
   contracts Contract[]
+  @@index([enquiryId])
+  @@index([projectId])
 }
 
 model Contract {
@@ -257,6 +268,9 @@ model Contract {
 
   project  Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
   proposal Proposal? @relation(fields: [proposalId], references: [id], onDelete: SetNull)
+  @@index([projectId])
+  @@index([proposalId])
+  @@index([approvedById])
 }
 
 // ============================================================================
@@ -311,6 +325,7 @@ model Project {
   @@index([status])
   @@index([category])
   @@index([customerId])
+  @@index([managerId])
 }
 
 model ProjectMember {
@@ -324,6 +339,8 @@ model ProjectMember {
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, userId])
+  @@index([projectId])
+  @@index([userId])
 }
 
 model ProjectPhase {
@@ -348,6 +365,9 @@ model ProjectPhase {
 
   @@unique([projectId, stageNumber])
   @@index([status])
+  @@index([departmentId])
+  @@index([assignedUserId])
+  @@index([projectId])
 }
 
 model Milestone {
@@ -360,6 +380,7 @@ model Milestone {
   createdAt   DateTime  @default(now())
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  @@index([projectId])
 }
 
 model Task {
@@ -381,6 +402,7 @@ model Task {
 
   @@index([projectId, status])
   @@index([assigneeId])
+  @@index([dependsOnId])
 }
 
 model TaskComment {
@@ -392,6 +414,8 @@ model TaskComment {
 
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([taskId])
+  @@index([userId])
 }
 
 model ProjectRisk {
@@ -405,6 +429,7 @@ model ProjectRisk {
   updatedAt   DateTime @updatedAt
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  @@index([projectId])
 }
 
 model ProjectDocument {
@@ -420,6 +445,8 @@ model ProjectDocument {
   createdAt      DateTime  @default(now())
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  @@index([projectId])
+  @@index([uploadedById])
 }
 
 // ============================================================================
@@ -442,6 +469,8 @@ model DesignRevision {
 
   project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
   createdBy User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  @@index([projectId])
+  @@index([createdById])
 }
 
 // ============================================================================
@@ -465,6 +494,7 @@ model Estimate {
 
   project Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
   items   BoqItem[]
+  @@index([projectId])
 }
 
 model BoqItem {
@@ -481,6 +511,7 @@ model BoqItem {
   isVerified Boolean  @default(false)
 
   estimate Estimate @relation(fields: [estimateId], references: [id], onDelete: Cascade)
+  @@index([estimateId])
 }
 
 // ============================================================================
@@ -508,6 +539,7 @@ model JournalEntry {
   entryDate   DateTime @default(now())
 
   account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  @@index([accountId])
 }
 
 model Invoice {
@@ -523,6 +555,7 @@ model Invoice {
 
   project  Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
   payments Payment[]
+  @@index([projectId])
 }
 
 model Payment {
@@ -535,6 +568,8 @@ model Payment {
   recordedById  String?
 
   invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  @@index([invoiceId])
+  @@index([recordedById])
 }
 
 model Expense {
@@ -547,6 +582,7 @@ model Expense {
   incurredAt  DateTime @default(now())
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  @@index([projectId])
 }
 
 model Vendor {
@@ -570,6 +606,7 @@ model Vendor {
   documents      VendorDocument[]
   quotations     Quotation[]
   purchaseOrders PurchaseOrder[]
+  @@index([verifiedById])
 }
 
 model VendorDocument {
@@ -583,6 +620,7 @@ model VendorDocument {
   createdAt  DateTime  @default(now())
 
   vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  @@index([vendorId])
 }
 
 model PurchaseRequest {
@@ -596,6 +634,7 @@ model PurchaseRequest {
   createdAt   DateTime @default(now())
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  @@index([projectId])
 }
 
 model Quotation {
@@ -608,6 +647,7 @@ model Quotation {
   createdAt  DateTime @default(now())
 
   vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  @@index([vendorId])
 }
 
 model PurchaseOrder {
@@ -622,6 +662,8 @@ model PurchaseOrder {
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   vendor  Vendor  @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  @@index([projectId])
+  @@index([vendorId])
 }
 
 model InventoryItem {
@@ -647,6 +689,7 @@ model InventoryTransaction {
   createdAt       DateTime @default(now())
 
   item InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+  @@index([inventoryItemId])
 }
 
 // ============================================================================
@@ -667,6 +710,8 @@ model SiteReport {
   createdAt     DateTime @default(now())
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  @@index([projectId])
+  @@index([submittedById])
 }
 
 model Inspection {
@@ -679,6 +724,7 @@ model Inspection {
   inspectedAt DateTime @default(now())
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  @@index([projectId])
 }
 
 model ComplianceRecord {
@@ -695,6 +741,7 @@ model ComplianceRecord {
   createdAt    DateTime  @default(now())
 
   project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  @@index([projectId])
 }
 
 model Asset {
@@ -718,6 +765,7 @@ model Notification {
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
 }
 
 model SupportTicket {
@@ -734,6 +782,8 @@ model SupportTicket {
 
   customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
   project  Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  @@index([customerId])
+  @@index([projectId])
 }
 
 model AutomationRule {
@@ -769,6 +819,7 @@ model ResearchTask {
   requestedBy User?            @relation("ResearchRequester", fields: [requestedById], references: [id], onDelete: SetNull)
   sources     ResearchSource[]
   records     ResearchRecord[]
+  @@index([requestedById])
 }
 
 model ResearchSource {
@@ -783,6 +834,7 @@ model ResearchSource {
   accessedAt DateTime @default(now())
 
   task ResearchTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  @@index([taskId])
 }
 
 model ResearchRecord {
@@ -801,6 +853,8 @@ model ResearchRecord {
   task ResearchTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
   @@unique([taskId, sourcePageUrl])
+  @@index([approvedById])
+  @@index([taskId])
 }
 
 model AiConversation {
@@ -812,6 +866,7 @@ model AiConversation {
   updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
 }
 
 model SystemSetting {
@@ -836,6 +891,7 @@ model KnowledgeArticle {
   approvedById String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  @@index([approvedById])
 }
 
 model AttendanceLog {
@@ -847,6 +903,7 @@ model AttendanceLog {
   createdAt  DateTime @default(now())
 
   employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  @@index([employeeId])
 }
 
 model LeaveRequest {
@@ -861,6 +918,8 @@ model LeaveRequest {
   createdAt    DateTime @default(now())
 
   employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  @@index([employeeId])
+  @@index([approvedById])
 }
 
 model FacilityMaintenance {
@@ -876,4 +935,5 @@ model FacilityMaintenance {
   updatedAt        DateTime  @updatedAt
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  @@index([projectId])
 }
