@@ -277,6 +277,7 @@ export default function Studio3DPage() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Exploded Architectural View"
                   min={0}
                   max={1}
                   step={0.05}
@@ -293,6 +294,7 @@ export default function Studio3DPage() {
                 </div>
                 <input
                   type="range"
+                  aria-label="BIM Section Cutaway Plane"
                   min={0}
                   max={1}
                   step={0.05}
@@ -712,6 +714,7 @@ export default function Studio3DPage() {
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 <select
+                  aria-label="First revision to compare"
                   className="input-field py-1 text-[11px]"
                   value={compareIds[0] || revisions[0].id}
                   onChange={(e) => setCompareIds([e.target.value, compareIds[1] || revisions[1].id])}
@@ -721,6 +724,7 @@ export default function Studio3DPage() {
                   ))}
                 </select>
                 <select
+                  aria-label="Second revision to compare"
                   className="input-field py-1 text-[11px]"
                   value={compareIds[1] || revisions[1].id}
                   onChange={(e) => setCompareIds([compareIds[0] || revisions[0].id, e.target.value])}

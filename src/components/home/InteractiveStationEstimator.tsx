@@ -113,6 +113,7 @@ export function InteractiveStationEstimator() {
               </div>
               <input
                 type="range"
+                aria-label="Available Plot Area in Square Feet"
                 min={8000}
                 max={40000}
                 step={500}
