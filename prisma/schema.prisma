@@ -215,6 +215,12 @@ model Enquiry {
   estimatedBudget Float?
   requirements   String
   source         String   @default("WEBSITE")
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?
+  landingPage    String?
+  referrer       String?
+  consentGiven   Boolean  @default(true)
   status         String   @default("NEW") // NEW, QUALIFIED, CONSULTATION_SCHEDULED, PROPOSAL_SENT, CONVERTED, CLOSED
   assignedToId   String?
   createdAt      DateTime @default(now())
@@ -227,6 +233,7 @@ model Enquiry {
   @@index([category])
   @@index([customerId])
   @@index([assignedToId])
+  @@index([utmSource])
 }
 
 model Proposal {

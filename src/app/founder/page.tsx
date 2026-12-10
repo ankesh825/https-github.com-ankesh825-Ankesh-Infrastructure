@@ -1,8 +1,17 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck, ArrowRight, Building2 } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { COMPANY_DEFAULTS } from "@/lib/constants";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Ankesh Diwakar | Founder & CEO | Ankesh Infrastructure",
+  description:
+    "Executive leadership profile of Ankesh Diwakar, Founder & CEO of Ankesh Infrastructure, overseeing 21-stage project governance.",
+  path: "/founder",
+});
 
 export default function FounderPage() {
   return (

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser, hashPassword, hasPermission } from "@/lib/auth";
 import { writeAuditLog } from "@/lib/audit";
+import { readSafeJson } from "@/lib/security";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -84,9 +85,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "HR / Founder permission required." }, { status: 403 });
   }
 
-  const body = await req.json();
+  const body = await readSafeJson(req);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+  }
+  const rawBody = body as Record<string, unknown>;
 
-  if (body?.action && body.action !== "ONBOARD_EMPLOYEE") {
+  if (rawBody.action && rawBody.action !== "ONBOARD_EMPLOYEE") {
     const parsedAction = hrActionSchema.safeParse(body);
     if (!parsedAction.success) {
       return NextResponse.json({ error: "Invalid HR action payload." }, { status: 400 });
@@ -194,7 +199,8 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "HR / Founder permission required." }, { status: 403 });
   }
 
-  const body = await req.json();
+  const body = await readSafeJson(req);
+  if (!body) return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   const parsed = patchEmployeeSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid status update." }, { status: 400 });
 

@@ -1,7 +1,17 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
+import { ReadinessChecklistMagnet } from "@/components/forms/ReadinessChecklistMagnet";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Petrol Pump Planning Guides & Insights | Ankesh Infra",
+  description:
+    "Investor guides covering petrol pump cost breakdown, plot size rules, PESO/Fire NOC roadmaps, and EV charger integration.",
+  path: "/insights",
+});
 
 const INVESTOR_GUIDES = [
   {
@@ -67,6 +77,8 @@ export default function InsightsPage() {
       </section>
 
       <section className="mx-auto max-w-5xl space-y-10 px-4 py-12 sm:px-6 lg:px-8">
+        <ReadinessChecklistMagnet />
+
         <div>
           <h2 className="font-display text-xl font-bold">Essential Investor Planning Guides</h2>
           <div className="mt-4 grid gap-5 md:grid-cols-2">

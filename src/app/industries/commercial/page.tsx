@@ -1,5 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import { CapabilityView } from "@/components/layout/CapabilityView";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Commercial Buildings & Retail Hub Delivery | Ankesh Infra",
+  description:
+    "Turnkey architectural planning, MEP coordination, BOQ control, and site management for commercial buildings and highway plazas.",
+  path: "/industries/commercial",
+});
 
 export default function CommercialPage() {
   return (

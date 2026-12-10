@@ -3,11 +3,15 @@ import Link from "next/link";
 import { ArrowRight, Box, Calculator, CheckCircle2, ShieldAlert } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 
-export const metadata: Metadata = {
-  title: "Petrol Pump Construction Cost Breakdown in India | Ankesh Infrastructure",
+import { buildMetadata, SITE_URL } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Petrol Pump Construction Cost Guide | Ankesh Infra",
   description:
-    "Structured cost heads for building a modern fuel station in India: site grading, driveway paving, PEB canopy, sales building, MEP, EV readiness, and contingency governance.",
-};
+    "Cost breakdown for petrol pump builds: site grading, M40 paving, PEB canopy, C-store, MEP, EV readiness, and UG tank civil work.",
+  path: "/guides/petrol-pump-cost-breakdown",
+  type: "article",
+});
 
 const COST_HEADS = [
   {
@@ -46,6 +50,19 @@ export default function CostBreakdownGuidePage() {
   return (
     <PublicShell>
       <section className="bg-navy-950 py-14 text-white">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Article",
+              headline: "Petrol Pump Construction Cost Structure & BOQ Breakdown",
+              author: { "@type": "Person", name: "Ankesh Diwakar" },
+              dateModified: "2026-12-08",
+              mainEntityOfPage: `${SITE_URL}/guides/petrol-pump-cost-breakdown`,
+            }),
+          }}
+        />
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <Link href="/insights" className="text-xs font-semibold text-gold-400 hover:underline">
             &larr; Back to Guides &amp; Insights
@@ -53,6 +70,9 @@ export default function CostBreakdownGuidePage() {
           <h1 className="mt-4 font-display text-3xl font-bold sm:text-4xl">
             Petrol Pump Construction Cost Structure &amp; BOQ Breakdown
           </h1>
+          <p className="mt-2 text-xs text-gold-300">
+            Reviewed by Ankesh Diwakar &bull; Last updated Dec 2026 &bull; Verify applicable PWD/OMC specifications with official sources
+          </p>
           <p className="mt-3 text-sm leading-relaxed text-slate-300">
             Before committing capital to land development or a bank loan file, investors need clarity on every physical cost head rather than vague thumb-rule estimates.
           </p>

@@ -1,8 +1,17 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Box, Fuel, ArrowRight, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { PROJECT_LIFECYCLE_STAGES } from "@/lib/constants";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Turnkey Petrol Pump Development | Ankesh Infrastructure",
+  description:
+    "End-to-end petrol station planning: plot feasibility, 3D canopy studio, itemized BOQ, bank file checklists, and execution governance.",
+  path: "/industries/petrol-pump",
+});
 
 export default function PetrolPumpIndustryPage() {
   return (

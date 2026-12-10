@@ -1,7 +1,16 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { prisma } from "@/lib/prisma";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Careers & Department Openings | Ankesh Infrastructure",
+  description:
+    "Open engineering, architecture, estimation, and site supervision roles at Ankesh Infrastructure.",
+  path: "/careers",
+});
 
 export const dynamic = "force-dynamic";
 

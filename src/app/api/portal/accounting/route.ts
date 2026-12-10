@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser, hasPermission } from "@/lib/auth";
 import { computeAccountDelta, validateBalancedJournal } from "@/lib/accounting";
 import { writeAuditLog } from "@/lib/audit";
+import { readSafeJson } from "@/lib/security";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -64,7 +65,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Accounting write permission required." }, { status: 403 });
   }
 
-  const body = await req.json();
+  const body = await readSafeJson(req);
+  if (!body) return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   const parsed = postSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid accounting payload.", issues: parsed.error.issues }, { status: 400 });

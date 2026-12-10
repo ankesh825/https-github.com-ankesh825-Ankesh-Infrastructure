@@ -3,16 +3,33 @@ import Link from "next/link";
 import { ArrowRight, Box, Zap } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 
-export const metadata: Metadata = {
-  title: "EV Fast-Charging & Convenience Store Integration Guide | Ankesh Infrastructure",
+import { buildMetadata, SITE_URL } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "EV Charging & C-Store Fuel Station Guide | Ankesh Infra",
   description:
-    "Future-proofing new fuel stations with non-hazardous zone EV charging bays, solar canopy roofs, rainwater harvesting, and highway convenience retail.",
-};
+    "Future-proof petrol outlets with non-hazardous zone EV chargers, rooftop canopy solar PV, rainwater harvesting, and retail plazas.",
+  path: "/guides/ev-charging-cstore-integration",
+  type: "article",
+});
 
 export default function EvCstoreGuidePage() {
   return (
     <PublicShell>
       <section className="bg-navy-950 py-14 text-white">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Article",
+              headline: "EV Fast-Charging & Convenience Store Integration for Modern Outlets",
+              author: { "@type": "Person", name: "Ankesh Diwakar" },
+              dateModified: "2026-12-08",
+              mainEntityOfPage: `${SITE_URL}/guides/ev-charging-cstore-integration`,
+            }),
+          }}
+        />
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <Link href="/insights" className="text-xs font-semibold text-gold-400 hover:underline">
             &larr; Back to Guides &amp; Insights
@@ -20,6 +37,9 @@ export default function EvCstoreGuidePage() {
           <h1 className="mt-4 font-display text-3xl font-bold sm:text-4xl">
             EV Fast-Charging &amp; Convenience Store Integration for Modern Outlets
           </h1>
+          <p className="mt-2 text-xs text-gold-300">
+            Reviewed by Ankesh Diwakar &bull; Last updated Dec 2026 &bull; Verify CEA / electrical hazardous-zone separation with licensed engineers
+          </p>
           <p className="mt-3 text-sm leading-relaxed text-slate-300">
             Designing safe zone separation, transformer feeder capacity, solar canopy offsets, and high-margin non-fuel retail before concrete is poured.
           </p>

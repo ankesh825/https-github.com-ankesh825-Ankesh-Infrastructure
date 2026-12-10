@@ -1,5 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import { CapabilityView } from "@/components/layout/CapabilityView";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Industrial Sheds & PEB Infrastructure | Ankesh Infra",
+  description:
+    "Pre-engineered buildings, logistics warehouses, heavy-duty civil foundations, and vendor coordination across India.",
+  path: "/industries/industrial",
+});
 
 export default function IndustrialPage() {
   return (

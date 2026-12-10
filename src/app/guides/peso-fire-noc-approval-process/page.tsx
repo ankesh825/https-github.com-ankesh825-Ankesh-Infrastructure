@@ -3,11 +3,15 @@ import Link from "next/link";
 import { ArrowRight, ClipboardCheck, ShieldAlert } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 
-export const metadata: Metadata = {
-  title: "PESO, Fire NOC & Statutory Approval Roadmap | Ankesh Infrastructure",
+import { buildMetadata, SITE_URL } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "PESO, Fire NOC & Statutory Roadmap | Ankesh Infra",
   description:
-    "Understand the sequence of NOCs and licensed statutory filings required before commissioning a fuel retail outlet: District Magistrate, PESO, NHAI/PWD, Fire NOC, and PCB.",
-};
+    "Statutory NOC sequence for fuel outlets: DM NOC, PESO prior approval, highway access permit, Fire NOC, and commissioning.",
+  path: "/guides/peso-fire-noc-approval-process",
+  type: "article",
+});
 
 const MILESTONES = [
   { step: "01", title: "OMC Letter of Intent (LOI) & Land Conversion", detail: "Commercial / non-agricultural land conversion (CLU) aligned with dealership LOI boundaries." },
@@ -21,6 +25,19 @@ export default function PesoApprovalGuidePage() {
   return (
     <PublicShell>
       <section className="bg-navy-950 py-14 text-white">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Article",
+              headline: "PESO, Fire NOC & Statutory Approval Sequence",
+              author: { "@type": "Person", name: "Ankesh Diwakar" },
+              dateModified: "2026-12-08",
+              mainEntityOfPage: `${SITE_URL}/guides/peso-fire-noc-approval-process`,
+            }),
+          }}
+        />
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <Link href="/insights" className="text-xs font-semibold text-gold-400 hover:underline">
             &larr; Back to Guides &amp; Insights
@@ -28,6 +45,9 @@ export default function PesoApprovalGuidePage() {
           <h1 className="mt-4 font-display text-3xl font-bold sm:text-4xl">
             PESO, Fire NOC &amp; Statutory Approval Sequence
           </h1>
+          <p className="mt-2 text-xs text-gold-300">
+            Reviewed by Ankesh Diwakar &bull; Last updated Dec 2026 &bull; Verify Petroleum Rules and state NOC circulars with official sources
+          </p>
           <p className="mt-3 text-sm leading-relaxed text-slate-300">
             How organized project tracking prevents document bottlenecks across District Magistrate, Highway, Fire, Environmental, and PESO offices.
           </p>

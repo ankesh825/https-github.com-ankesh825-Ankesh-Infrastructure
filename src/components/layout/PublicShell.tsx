@@ -1,6 +1,7 @@
 import React from "react";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
+import { FloatingContactBar } from "./FloatingContactBar";
 
 export function PublicShell({ children }: { children: React.ReactNode }) {
   return (
@@ -14,6 +15,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       <SiteHeader />
       <main id="main-content" className="flex-1">{children}</main>
       <SiteFooter />
+      <FloatingContactBar />
     </div>
   );
 }

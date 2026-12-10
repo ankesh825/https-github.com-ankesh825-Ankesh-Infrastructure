@@ -1,9 +1,18 @@
 import React from "react";
+import type { Metadata } from "next";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { prisma } from "@/lib/prisma";
 import { COMPANY_DEFAULTS } from "@/lib/constants";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Contact Project Desk | Ankesh Infrastructure",
+  description:
+    "Reach the Ankesh Infrastructure Project Desk for turnkey petrol pump, commercial plaza, or industrial engineering consultations.",
+  path: "/contact",
+});
 
 export const dynamic = "force-dynamic";
 

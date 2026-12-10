@@ -1,5 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import { CapabilityView } from "@/components/layout/CapabilityView";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Project Cost Schedules & Bank Documentation Support",
+  description:
+    "Organized BOQ estimates, milestone billing schedules, and customer-authorized documentation packs for lender review.",
+  path: "/finance-assistance",
+});
 
 export default function FinanceAssistancePage() {
   return (

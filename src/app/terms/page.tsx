@@ -1,5 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import { PublicShell } from "@/components/layout/PublicShell";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Terms & Regulatory Disclaimers | Ankesh Infrastructure",
+  description:
+    "Terms covering conceptual 3D station visualizations, licensed PESO/structural sign-offs, and bank documentation support.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

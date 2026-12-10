@@ -1,5 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import { CapabilityView } from "@/components/layout/CapabilityView";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "About Us | Turnkey Infrastructure Governance & 3D ERP",
+  description:
+    "About Ankesh Infrastructure: single-window project governance for petrol pumps, commercial, industrial, and residential builds.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

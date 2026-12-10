@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser, hasPermission } from "@/lib/auth";
 import { writeAuditLog } from "@/lib/audit";
+import { readSafeJson } from "@/lib/security";
 
 const updatePhaseSchema = z.object({
   phaseId: z.string(),
@@ -22,7 +23,8 @@ export async function PATCH(
     return NextResponse.json({ error: "Project write permission required." }, { status: 403 });
   }
 
-  const body = await req.json();
+  const body = await readSafeJson(req);
+  if (!body) return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   const parsed = updatePhaseSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid phase update payload." }, { status: 400 });

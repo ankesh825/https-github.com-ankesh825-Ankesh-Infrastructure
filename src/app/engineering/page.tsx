@@ -1,5 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import { CapabilityView } from "@/components/layout/CapabilityView";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Civil, Structural & MEP Engineering Coordination",
+  description:
+    "Structured engineering review and coordination with licensed structural, electrical, and petroleum specialists.",
+  path: "/engineering",
+});
 
 export default function EngineeringPage() {
   return (

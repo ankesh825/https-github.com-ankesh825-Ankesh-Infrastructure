@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser, hasPermission } from "@/lib/auth";
 import { calculateBoqTotals } from "@/lib/boq";
+import { readSafeJson } from "@/lib/security";
 
 const querySchema = z.object({
   prompt: z.string().min(2).max(1000),
@@ -14,7 +15,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Authorized staff access required." }, { status: 403 });
   }
 
-  const body = await req.json();
+  const body = await readSafeJson(req);
+  if (!body) return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   const parsed = querySchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Please enter a question." }, { status: 400 });

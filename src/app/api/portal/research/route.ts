@@ -5,6 +5,7 @@ import { getSessionUser, hasPermission } from "@/lib/auth";
 import { runPublicWebResearchTask } from "@/lib/research-engine";
 import { writeAuditLog } from "@/lib/audit";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { readSafeJson } from "@/lib/security";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -49,7 +50,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Research rate limit reached. Please wait a minute." }, { status: 429 });
   }
 
-  const body = await req.json();
+  const body = await readSafeJson(req);
+  if (!body) return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   const parsed = createResearchSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid research parameters.", issues: parsed.error.issues }, { status: 400 });
@@ -89,7 +91,8 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Founder/Manager approval permission required." }, { status: 403 });
   }
 
-  const body = await req.json();
+  const body = await readSafeJson(req);
+  if (!body) return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   const parsed = verifyRecordSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid verification update." }, { status: 400 });
 

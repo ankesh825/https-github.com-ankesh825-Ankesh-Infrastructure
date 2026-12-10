@@ -1,5 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import { CapabilityView } from "@/components/layout/CapabilityView";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Architectural Planning & 3D Design | Ankesh Infra",
+  description:
+    "Conceptual 2D layouts, 3D fuel station massing, forecourt canopy design, and structured revision workflows.",
+  path: "/architecture",
+});
 
 export default function ArchitecturePage() {
   return (

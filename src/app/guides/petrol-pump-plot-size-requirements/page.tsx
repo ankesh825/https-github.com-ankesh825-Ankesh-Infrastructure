@@ -3,11 +3,15 @@ import Link from "next/link";
 import { ArrowRight, Calculator, Ruler, ShieldAlert } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 
-export const metadata: Metadata = {
-  title: "Petrol Pump Plot Size & Highway Frontage Guide | Ankesh Infrastructure",
+import { buildMetadata, SITE_URL } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Petrol Pump Plot Size & Frontage Guide | Ankesh Infra",
   description:
-    "Typical plot dimensions, frontage vs depth norms, turning radius circulation, and urban vs highway station typologies for fuel outlets.",
-};
+    "Typical plot dimensions, highway frontage vs depth norms, turning circulation, and urban vs NH fuel outlet layouts.",
+  path: "/guides/petrol-pump-plot-size-requirements",
+  type: "article",
+});
 
 const TYPOLOGIES = [
   {
@@ -31,6 +35,19 @@ export default function PlotSizeGuidePage() {
   return (
     <PublicShell>
       <section className="bg-navy-950 py-14 text-white">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Article",
+              headline: "Plot Size, Highway Frontage & Layout Planning Requirements",
+              author: { "@type": "Person", name: "Ankesh Diwakar" },
+              dateModified: "2026-12-08",
+              mainEntityOfPage: `${SITE_URL}/guides/petrol-pump-plot-size-requirements`,
+            }),
+          }}
+        />
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <Link href="/insights" className="text-xs font-semibold text-gold-400 hover:underline">
             &larr; Back to Guides &amp; Insights
@@ -38,6 +55,9 @@ export default function PlotSizeGuidePage() {
           <h1 className="mt-4 font-display text-3xl font-bold sm:text-4xl">
             Plot Size, Highway Frontage &amp; Layout Planning Requirements
           </h1>
+          <p className="mt-2 text-xs text-gold-300">
+            Reviewed by Ankesh Diwakar &bull; Last updated Dec 2026 &bull; Verify IRC-12, NHAI, and OMC LOI norms with official sources
+          </p>
           <p className="mt-3 text-sm leading-relaxed text-slate-300">
             Selecting land with the right frontage-to-depth ratio prevents expensive redesigns during OMC technical inspection and highway access NOCs.
           </p>

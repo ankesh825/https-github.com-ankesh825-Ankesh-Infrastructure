@@ -1,5 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import { CapabilityView } from "@/components/layout/CapabilityView";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Retail C-Store & Commercial Interiors | Ankesh Infra",
+  description:
+    "Turnkey interior fit-outs for convenience stores, service stations, corporate offices, and highway retail lounges.",
+  path: "/interiors",
+});
 
 export default function InteriorsPage() {
   return (

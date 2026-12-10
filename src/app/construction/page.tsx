@@ -1,5 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import { CapabilityView } from "@/components/layout/CapabilityView";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Turnkey Construction & Site Execution | Ankesh Infra",
+  description:
+    "Daily site diaries, quality checklists, contractor work order tracking, and handover control across India.",
+  path: "/construction",
+});
 
 export default function ConstructionPage() {
   return (

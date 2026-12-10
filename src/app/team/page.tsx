@@ -1,8 +1,17 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Users, UserCheck, UserPlus } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { prisma } from "@/lib/prisma";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Departments & Organizational Structure | Ankesh Infra",
+  description:
+    "Live department directory across architecture, structural engineering, estimation, procurement, site execution, and compliance.",
+  path: "/team",
+});
 
 export const dynamic = "force-dynamic";
 

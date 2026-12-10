@@ -61,6 +61,11 @@ interface EnquiryItem {
   category: string;
   location: string | null;
   estimatedBudget: number | null;
+  source?: string | null;
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  landingPage?: string | null;
   status: string;
   createdAt: string;
 }
@@ -310,6 +315,23 @@ export default function FounderDashboardPage() {
                       {e.contactName} ({e.category})
                     </div>
                     <div className="text-slate-500">{e.contactEmail} · {e.location || "Location TBD"}</div>
+                    {(e.utmSource || e.source) && (
+                      <div className="mt-1 flex flex-wrap gap-1.5 text-[10px]">
+                        <span className="rounded bg-navy-900 px-1.5 py-0.5 text-slate-300">
+                          Source: {e.utmSource || e.source}
+                        </span>
+                        {e.utmCampaign && (
+                          <span className="rounded bg-navy-900 px-1.5 py-0.5 text-gold-400">
+                            Campaign: {e.utmCampaign}
+                          </span>
+                        )}
+                        {e.landingPage && (
+                          <span className="rounded bg-navy-900 px-1.5 py-0.5 text-slate-400">
+                            Landing: {e.landingPage}
+                          </span>
+                        )}
+                      </div>
+                    )}
                     {e.status !== "CONVERTED" && e.status !== "CLOSED" && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         <button

@@ -1,6 +1,15 @@
 import React from "react";
+import type { Metadata } from "next";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Request Turnkey Project Quote | Ankesh Infrastructure",
+  description:
+    "Submit your petrol pump, commercial, or industrial plot specs for 3D concept planning and itemized BOQ estimation.",
+  path: "/quote",
+});
 
 export default function QuotePage({
   searchParams,
@@ -28,6 +37,7 @@ export default function QuotePage({
           defaultRequirements={defaultRequirements}
           source="QUOTE_WORKFLOW"
           title="Project Scope & Estimation Request"
+          mode="wizard"
         />
       </section>
     </PublicShell>

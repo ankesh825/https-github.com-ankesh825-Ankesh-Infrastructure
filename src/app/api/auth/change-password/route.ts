@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser, hashPassword, verifyPassword } from "@/lib/auth";
 import { writeAuditLog } from "@/lib/audit";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { readSafeJson } from "@/lib/security";
 
 const schema = z.object({
   currentPassword: z.string().min(6),
@@ -17,7 +18,8 @@ export async function POST(req: NextRequest) {
   const rl = checkRateLimit(`pwchange:${user.id}`, 5, 60_000);
   if (!rl.allowed) return NextResponse.json({ error: "Too many requests. Wait a minute." }, { status: 429 });
 
-  const body = await req.json();
+  const body = await readSafeJson(req);
+  if (!body) return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(

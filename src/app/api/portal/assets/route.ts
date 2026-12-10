@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser, hasPermission } from "@/lib/auth";
 import { writeAuditLog } from "@/lib/audit";
+import { readSafeJson } from "@/lib/security";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -27,7 +28,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Asset management permission required." }, { status: 403 });
   }
 
-  const body = await req.json();
+  const body = await readSafeJson(req);
+  if (!body) return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   const parsed = createAssetSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid asset payload." }, { status: 400 });
 
@@ -66,7 +68,8 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Asset update permission required." }, { status: 403 });
   }
 
-  const body = await req.json();
+  const body = await readSafeJson(req);
+  if (!body) return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   const parsed = patchAssetSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid asset update." }, { status: 400 });
 

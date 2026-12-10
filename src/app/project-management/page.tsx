@@ -1,5 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import { CapabilityView } from "@/components/layout/CapabilityView";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "21-Stage Project Governance & BOQ Control | Ankesh Infra",
+  description:
+    "Standardized 21-stage project execution lifecycle, department accountability, and itemized BOQ budget governance.",
+  path: "/project-management",
+});
 
 export default function ProjectManagementPage() {
   return (

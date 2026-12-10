@@ -21,6 +21,7 @@ interface AnalyticsData {
     totalDepartments: number;
   };
   byCategory: Record<string, number>;
+  enquiriesBySource?: Record<string, number>;
   vendorBreakdown: { pending: number; verified: number; rejected: number };
   complianceBreakdown: { required: number; verified: number; expired: number };
   projectPerformance: Array<{
@@ -143,10 +144,23 @@ export default function AnalyticsBiPage() {
           </div>
 
           <div className="card space-y-2 text-xs">
-            <div className="font-display text-sm font-bold">Compliance Tracking Status</div>
+            <div className="font-display text-sm font-bold">Compliance &amp; Lead Attribution</div>
             <div className="flex justify-between pt-2"><span>Verified Records</span><span className="font-bold text-emerald-500">{data?.complianceBreakdown.verified ?? 0}</span></div>
             <div className="flex justify-between"><span>Required / Open</span><span className="font-bold text-amber-500">{data?.complianceBreakdown.required ?? 0}</span></div>
             <div className="flex justify-between"><span>Expired</span><span className="font-bold text-red-500">{data?.complianceBreakdown.expired ?? 0}</span></div>
+            <div className="border-t border-slate-200 pt-2 dark:border-charcoal-800">
+              <div className="font-semibold text-gold-500 mb-1">Lead Sources (UTM / Funnel)</div>
+              {Object.entries(data?.enquiriesBySource || {}).length === 0 ? (
+                <div className="text-slate-500">No enquiries recorded yet.</div>
+              ) : (
+                Object.entries(data?.enquiriesBySource || {}).map(([src, cnt]) => (
+                  <div key={src} className="flex justify-between">
+                    <span className="truncate max-w-[160px]">{src}</span>
+                    <span className="font-bold">{cnt}</span>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         </div>
 

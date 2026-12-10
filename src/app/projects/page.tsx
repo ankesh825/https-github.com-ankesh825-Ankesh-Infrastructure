@@ -1,7 +1,16 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Box, Building2, Compass, Fuel, Layers } from "lucide-react";
 import { PublicShell } from "@/components/layout/PublicShell";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Reference Station Formats & Typologies | Ankesh Infra",
+  description:
+    "Compare Highway 6-Bay EV hubs, Urban 4-Bay fuel stations, Commercial Plazas, and PEB Warehouse layouts.",
+  path: "/projects",
+});
 
 const ARCHITECTURAL_TYPOLOGIES = [
   {
