@@ -1,49 +1,59 @@
-﻿# GSD Workflow Validation Script
+# GSD Workflow Validation Script
 # Validates all workflow files for required structure
 
 $ErrorCount = 0
 $WarningCount = 0
 $WorkflowsChecked = 0
 
-Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Cyan
-Write-Host " GSD ► VALIDATING WORKFLOWS" -ForegroundColor Cyan
-Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Cyan
+Write-Host "=======================================================" -ForegroundColor Cyan
+Write-Host " GSD > VALIDATING WORKFLOWS" -ForegroundColor Cyan
+Write-Host "=======================================================" -ForegroundColor Cyan
 Write-Host ""
 
-$workflows = Get-ChildItem ".agent/workflows/*.md"
+try {
+    $workflows = @(Get-ChildItem ".agent/workflows/*.md" -ErrorAction Stop)
+    if ($workflows.Count -eq 0) {
+        Write-Host "[FAIL] No workflows found matching .agent/workflows/*.md" -ForegroundColor Red
+        $ErrorCount++
+    }
+} catch {
+    Write-Host "[FAIL] Failed to discover workflows in .agent/workflows: $($_.Exception.Message)" -ForegroundColor Red
+    $workflows = @()
+    $ErrorCount++
+}
 
 foreach ($file in $workflows) {
     $WorkflowsChecked++
     $content = Get-Content $file.FullName -Raw
     $hasErrors = $false
-    
+
     # Check for frontmatter
     if ($content -notmatch "^---") {
-        Write-Host "❌ $($file.Name): Missing frontmatter" -ForegroundColor Red
+        Write-Host "[FAIL] $($file.Name): Missing frontmatter" -ForegroundColor Red
         $ErrorCount++
         $hasErrors = $true
     }
-    
+
     # Check for description
     if ($content -notmatch "description:") {
-        Write-Host "❌ $($file.Name): Missing description in frontmatter" -ForegroundColor Red
+        Write-Host "[FAIL] $($file.Name): Missing description in frontmatter" -ForegroundColor Red
         $ErrorCount++
         $hasErrors = $true
     }
-    
+
     # Check for process tags (optional but recommended)
     if ($content -notmatch "<process>") {
-        Write-Host "⚠️  $($file.Name): Missing <process> tag" -ForegroundColor Yellow
+        Write-Host "[WARN] $($file.Name): Missing <process> tag" -ForegroundColor Yellow
         $WarningCount++
     }
-    
+
     if (-not $hasErrors) {
-        Write-Host "✅ $($file.Name)" -ForegroundColor Green
+        Write-Host "[PASS] $($file.Name)" -ForegroundColor Green
     }
 }
 
 Write-Host ""
-Write-Host "───────────────────────────────────────────────────────" -ForegroundColor Gray
+Write-Host "-------------------------------------------------------" -ForegroundColor Gray
 Write-Host ""
 Write-Host "Workflows checked: $WorkflowsChecked"
 Write-Host "Errors: $ErrorCount" -ForegroundColor $(if ($ErrorCount -gt 0) { "Red" } else { "Green" })
@@ -51,9 +61,9 @@ Write-Host "Warnings: $WarningCount" -ForegroundColor $(if ($WarningCount -gt 0)
 Write-Host ""
 
 if ($ErrorCount -eq 0) {
-    Write-Host "✅ All workflows valid!" -ForegroundColor Green
+    Write-Host "[PASS] All workflows valid!" -ForegroundColor Green
     exit 0
 } else {
-    Write-Host "❌ Validation failed" -ForegroundColor Red
+    Write-Host "[FAIL] Validation failed" -ForegroundColor Red
     exit 1
 }
